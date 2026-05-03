@@ -1,0 +1,40 @@
+import discord
+from discord.ext import tasks, commands
+import datetime
+
+TOKEN = "DEIN_TOKEN"
+CHANNEL_ID = 1234567890  # Rechtsklick Kanal → ID kopieren
+
+bot = commands.Bot(command_prefix="!", intents=discord.Intents.default())
+
+@bot.event
+async def on_ready():
+    print("Bot ist online")
+    daily_message.start()
+
+@tasks.loop(hours=24)
+async def daily_message():
+    channel = bot.get_channel(CHANNEL_ID)
+
+    embed = discord.Embed(
+        title="🌞 Tägliche Nachricht",
+        description="Guten Morgen! Hier ist dein Update."
+    )
+
+    # 🔼 Bild oben
+    embed.set_image(url="https://example.com/oben.jpg")
+
+    msg = await channel.send(embed=embed)
+
+    # Text zwischen den Bildern
+    msg2 = await channel.send("✨ Hier kommt dein Inhalt ✨")
+
+    # Reactions
+    await msg2.add_reaction("👍")
+    await msg2.add_reaction("🔥")
+    await msg2.add_reaction("❤️")
+
+    # 🔽 Bild unten
+    await channel.send("https://example.com/unten.jpg")
+
+bot.run(TOKEN)
